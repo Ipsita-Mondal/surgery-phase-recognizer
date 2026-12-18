@@ -67,3 +67,8 @@ def kfold_videos(videos, k=4, seed=0):
     folds = np.array_split(vids, k)
     for i in range(k):
         yield (sorted(np.concatenate([folds[j] for j in range(k) if j != i])), sorted(folds[i]))
+
+
+def tool_columns(df):
+    """Names of the tool-presence columns present in an index (empty if none)."""
+    return sorted((c for c in df.columns if c.startswith("tool_")), key=lambda c: int(c.split("_")[1]))
