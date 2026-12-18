@@ -1,69 +1,47 @@
-import Image from "next/image";
+import Link from "next/link";
+import DataBanner from "@/components/DataBanner";
+import MetricCard from "@/components/MetricCard";
+import { metricsFor, report, VARIANTS } from "@/lib/report";
+import { pct } from "@/lib/phases";
 
 export default function Home() {
+  const endo = metricsFor(VARIANTS.find((v) => v.key === "endonet_hmm_online")!);
+  const lstm = metricsFor(VARIANTS.find((v) => v.key === "resnet_lstm")!);
+  const toolAP = report.models.endonet.tool_ap?.MEAN;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <>
+      <section className="space-y-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Which phase of the surgery is this?</h1>
+        <p className="max-w-2xl opacity-80">
+          A research project that recognises the phase of a laparoscopic operation from video, and
+          compares two approaches: <strong>EndoNet</strong> (a multi-task CNN that also detects surgical
+          tools, followed by an SVM and a hidden Markov model) and a modern{" "}
+          <strong>ResNet-50 + LSTM</strong>.
+        </p>
+      </section>
+
+      <DataBanner />
+
+      <section className="grid gap-4 sm:grid-cols-3">
+        <MetricCard label="EndoNet · online accuracy" value={pct(endo.accuracy)} hint="SVM + HMM, past frames only" />
+        <MetricCard label="ResNet-50 + LSTM · online accuracy" value={pct(lstm.accuracy)} hint="causal LSTM, past frames only" />
+        <MetricCard label="EndoNet tool detection" value={toolAP != null ? pct(toolAP) : "n/a"} hint="mean average precision" />
+      </section>
+
+      <section className="flex flex-wrap gap-3">
+        <Link href="/compare" className="rounded-lg bg-foreground px-4 py-2 text-sm text-background">
+          Compare the models
+        </Link>
+        <Link href="/demo" className="rounded-lg border border-black/20 px-4 py-2 text-sm dark:border-white/25">
+          Scrub through a video
+        </Link>
+      </section>
+
+      <section className="text-sm opacity-70">
+        Evaluated on {report.meta.n_eval_videos} held-out videos with {report.meta.folds}-fold
+        cross-validation; CNNs fine-tuned on {report.meta.n_finetune_videos} separate videos.
+      </section>
+    </>
   );
 }
