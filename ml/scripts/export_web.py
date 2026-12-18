@@ -5,7 +5,7 @@ import os
 
 p = argparse.ArgumentParser()
 p.add_argument("--report", required=True)
-p.add_argument("--out", default="../web/public/data/report.json")
+p.add_argument("--out", default="../web/src/data/report.json")
 a = p.parse_args()
 r = json.load(open(a.report))
 for key in ("meta", "phases", "tools", "models", "videos"):
